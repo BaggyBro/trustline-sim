@@ -1,0 +1,296 @@
+<?xml version="1.0"?>
+<!--
+  Pipeline Test World
+  =====================================================================
+  Pipe:
+    inner radius = 0.15 m
+    outer radius = 0.16 m
+    length      = 5.0 m
+    axis        = +X
+    centre      = (0, 0, 0.15)
+
+  Rover:
+    Operates inside the hollow pipe.
+    Pipe mesh is used for both visual and collision.
+
+  Physics:
+    DARTSim is used because it handles the rover being contained
+    inside the hollow pipe correctly.
+
+  LiDAR:
+    360 degree horizontal scan
+    360 samples
+    20 Hz
+    0.02 m - 0.35 m range
+    GPU LiDAR (type="gpu_lidar") for Gazebo Harmonic / Ogre2 support
+    Cross-section is the Y-Z plane.
+  =====================================================================
+-->
+
+<sdf version="1.9">
+
+  <world name="pipeline_world">
+
+    <!-- ============================================================
+         WORLD PHYSICS
+         ============================================================ -->
+
+    <gravity>0 0 -9.81</gravity>
+
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+
+    <!-- ============================================================
+         PHYSICS SYSTEM
+         DARTSim
+         ============================================================ -->
+
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics">
+
+      <engine>
+        <filename>gz-physics-dartsim-plugin</filename>
+      </engine>
+
+    </plugin>
+
+
+    <!-- ============================================================
+         SENSOR SYSTEM
+         Required for LiDAR / camera / IMU
+         ============================================================ -->
+
+    <plugin
+      filename="gz-sim-sensors-system"
+      name="gz::sim::systems::Sensors">
+
+      <render_engine>ogre2</render_engine>
+
+    </plugin>
+
+
+    <!-- ============================================================
+         STANDARD GAZEBO SYSTEMS
+         ============================================================ -->
+
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands"/>
+
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster"/>
+
+
+    <!-- ============================================================
+         SCENE
+         ============================================================ -->
+
+    <scene>
+
+      <ambient>
+        0.6 0.6 0.6 1
+      </ambient>
+
+      <background>
+        0.08 0.08 0.08 1
+      </background>
+
+      <shadows>false</shadows>
+
+    </scene>
+
+
+    <!-- ============================================================
+         LIGHTING
+         ============================================================ -->
+
+    <light
+      name="sun"
+      type="directional">
+
+      <cast_shadows>false</cast_shadows>
+
+      <pose>
+        0 0 5 0 0 0
+      </pose>
+
+      <diffuse>
+        0.8 0.8 0.8 1
+      </diffuse>
+
+      <specular>
+        0.2 0.2 0.2 1
+      </specular>
+
+      <direction>
+        -0.3 0.2 -1
+      </direction>
+
+    </light>
+
+
+    <light
+      name="pipe_light_1"
+      type="point">
+
+      <pose>
+        1.0 0 0.20 0 0 0
+      </pose>
+
+      <diffuse>
+        0.8 0.8 0.8 1
+      </diffuse>
+
+      <specular>
+        0.1 0.1 0.1 1
+      </specular>
+
+      <attenuation>
+        <range>10</range>
+        <constant>0.4</constant>
+        <linear>0.04</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+
+      <cast_shadows>false</cast_shadows>
+
+    </light>
+
+
+    <light
+      name="pipe_light_2"
+      type="point">
+
+      <pose>
+        3.5 0 0.20 0 0 0
+      </pose>
+
+      <diffuse>
+        0.8 0.8 0.8 1
+      </diffuse>
+
+      <specular>
+        0.1 0.1 0.1 1
+      </specular>
+
+      <attenuation>
+        <range>10</range>
+        <constant>0.4</constant>
+        <linear>0.04</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+
+      <cast_shadows>false</cast_shadows>
+
+    </light>
+
+
+    <!-- ============================================================
+         PIPE
+         ============================================================ -->
+
+    <model name="pipeline_pipe">
+
+      <static>true</static>
+
+      <pose>
+        0 0 0.15 0 0 0
+      </pose>
+
+      <link name="pipe_link">
+
+
+        <!-- ========================================================
+             PIPE COLLISION
+             ======================================================== -->
+
+        <collision name="pipe_collision">
+
+          <geometry>
+
+            <mesh>
+
+              <uri>
+                file:///home/baggybro/pipeline_ws/src/pipeline_rover_description/meshes/pipeline_pipe.stl
+              </uri>
+
+            </mesh>
+
+          </geometry>
+
+
+          <surface>
+
+            <friction>
+
+              <ode>
+                <mu>0.8</mu>
+                <mu2>0.8</mu2>
+              </ode>
+
+            </friction>
+
+
+            <contact>
+
+              <ode>
+                <kp>500000.0</kp>
+                <kd>10.0</kd>
+              </ode>
+
+            </contact>
+
+          </surface>
+
+        </collision>
+
+
+        <!-- ========================================================
+             PIPE VISUAL
+             ======================================================== -->
+
+        <visual name="pipe_visual">
+
+          <geometry>
+
+            <mesh>
+
+              <uri>
+                file:///home/baggybro/pipeline_ws/src/pipeline_rover_description/meshes/pipeline_pipe.stl
+              </uri>
+
+            </mesh>
+
+          </geometry>
+
+
+          <material>
+
+            <ambient>
+              0.45 0.45 0.50 1
+            </ambient>
+
+            <diffuse>
+              0.55 0.55 0.60 1
+            </diffuse>
+
+            <specular>
+              0.2 0.2 0.2 1
+            </specular>
+
+          </material>
+
+        </visual>
+
+      </link>
+
+    </model>
+
+  </world>
+
+</sdf>

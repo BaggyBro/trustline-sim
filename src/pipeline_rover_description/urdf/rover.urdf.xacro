@@ -1,0 +1,353 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"
+       name="pipeline_rover">
+
+  <!-- ================================================================
+       Dimensions
+       chassis : 200 x 160 x 40 mm
+       wheels  : radius 30 mm, width 20 mm
+       wheelbase (front-rear axle): 160 mm
+       track (left-right axle): 130 mm
+       ================================================================ -->
+  <xacro:property name="chassis_length" value="0.20"/>
+  <xacro:property name="chassis_width"  value="0.16"/>
+  <xacro:property name="chassis_height" value="0.04"/>
+
+  <xacro:property name="wheel_radius" value="0.03"/>
+  <xacro:property name="wheel_width"  value="0.02"/>
+
+  <xacro:property name="wheelbase"    value="0.16"/>
+  <xacro:property name="wheel_track"  value="0.13"/>
+
+
+  <material name="black"><color rgba="0.05 0.05 0.05 1.0"/></material>
+  <material name="blue"> <color rgba="0.10 0.20 0.80 1.0"/></material>
+  <material name="gray"> <color rgba="0.35 0.35 0.35 1.0"/></material>
+
+
+  <!-- ================================================================
+       BASE LINK
+       - Visual   : thin chassis box
+       - Collision : same compact box, raised 15 mm so edges never snag floor
+       - Inertial  : COM at z = -0.020 m (20 mm below wheel axle level).
+                     This acts as a pendulum to self-right the body.
+                     iyy = 0.040 kg⋅m² resists pitching.
+                     Mass = 3.0 kg  (realistic for the hardware)
+       ================================================================ -->
+  <link name="base_link">
+
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="blue"/>
+    </visual>
+
+    <collision>
+      <origin xyz="0 0 0.010"/>
+      <geometry>
+        <!-- Smaller than the visual so wheel edges are the primary contact -->
+        <box size="0.14 0.10 0.020"/>
+      </geometry>
+    </collision>
+
+    <inertial>
+      <!-- COM 20 mm below axle centre – pendulum stability without extremes -->
+      <origin xyz="0 0 -0.020"/>
+      <mass value="3.0"/>
+      <inertia
+        ixx="0.020" ixy="0.0" ixz="0.0"
+        iyy="0.040" iyz="0.0"
+        izz="0.035"/>
+    </inertial>
+
+  </link>
+
+
+  <!-- ================================================================
+       WHEEL MACRO
+       - Collision : sphere (no cylinder-edge snag on pipe)
+       - Axis      : 0 1 0  (standard Y-axis rotation for forward motion)
+       - Dynamics  : very low damping so DiffDrive torque goes into motion,
+                     not fighting joint friction.
+       - No <limit effort> tag — DiffDrive controls effort via its own PID.
+         The max_linear_acceleration in the plugin limits how fast torque
+         builds up, preventing pitch flips.
+       ================================================================ -->
+  <xacro:macro name="wheel" params="name x y">
+
+    <link name="${name}">
+
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+
+      <!-- Sphere collision: no sharp edges on curved pipe surface -->
+      <collision>
+        <origin xyz="0 0 0"/>
+        <geometry>
+          <sphere radius="${wheel_radius}"/>
+        </geometry>
+      </collision>
+
+      <inertial>
+        <origin xyz="0 0 0"/>
+        <mass value="0.20"/>
+        <!-- Solid sphere: I = 2/5 m r² = 0.4 × 0.20 × 0.0009 = 0.000072 -->
+        <inertia
+          ixx="0.000072" ixy="0.0" ixz="0.0"
+          iyy="0.000072" iyz="0.0"
+          izz="0.000072"/>
+      </inertial>
+
+    </link>
+
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child  link="${name}"/>
+      <origin xyz="${x} ${y} 0" rpy="0 0 0"/>
+      <!-- Standard Y axis: positive rotation → forward motion -->
+      <axis xyz="0 1 0"/>
+      <!-- Minimal damping so DiffDrive effort translates to motion, not heat -->
+      <dynamics damping="0.001" friction="0.0"/>
+    </joint>
+
+    <gazebo reference="${name}">
+      <collision>
+        <surface>
+          <friction>
+            <ode>
+              <!-- High forward traction, low lateral slip – keeps rover centred -->
+              <mu>1.0</mu>
+              <mu2>0.05</mu2>
+            </ode>
+          </friction>
+          <contact>
+            <ode>
+              <kp>200000.0</kp>
+              <kd>5.0</kd>
+              <max_vel>0.1</max_vel>
+              <min_depth>0.001</min_depth>
+            </ode>
+          </contact>
+        </surface>
+      </collision>
+      <material>Gazebo/Black</material>
+    </gazebo>
+
+  </xacro:macro>
+
+
+  <xacro:wheel name="front_left_wheel"  x=" ${wheelbase/2}" y=" ${wheel_track/2}"/>
+  <xacro:wheel name="front_right_wheel" x=" ${wheelbase/2}" y="-${wheel_track/2}"/>
+  <xacro:wheel name="rear_left_wheel"   x="-${wheelbase/2}" y=" ${wheel_track/2}"/>
+  <xacro:wheel name="rear_right_wheel"  x="-${wheelbase/2}" y="-${wheel_track/2}"/>
+
+
+  <!-- ================================================================
+       SENSOR MOUNTS  (visual only, no collision – avoids pipe ceiling snag)
+       ================================================================ -->
+  <link name="lidar_mount">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.025" length="0.015"/></geometry>
+      <material name="gray"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.10"/>
+      <inertia ixx="0.00005" ixy="0" ixz="0"
+               iyy="0.00005" iyz="0" izz="0.00005"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="lidar_mount"/>
+    <origin xyz="0.12 0 0.040" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_mount">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><box size="0.025 0.025 0.020"/></geometry>
+      <material name="gray"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0"
+               iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="camera_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="camera_mount"/>
+    <origin xyz="0.085 0 0.035" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Additive RGB camera sensor; camera_mount pose and joint remain unchanged. -->
+  <gazebo reference="camera_mount">
+    <sensor name="inspection_camera" type="camera">
+      <update_rate>30</update_rate>
+      <topic>/camera/image_raw</topic>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <camera>
+        <horizontal_fov>1.5708</horizontal_fov>
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.01</near>
+          <far>20.0</far>
+        </clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <link name="imu_link">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><box size="0.025 0.020 0.010"/></geometry>
+      <material name="gray"/>
+    </visual>
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0"
+               iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="imu_link"/>
+    <origin xyz="0 0 0.030" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ================================================================
+       LIDAR SENSOR FRAME
+       Rotated 90° pitch from lidar_mount so the sensor spins around
+       world X (pipe axis) and scans the Y-Z cross-section plane.
+
+       Coordinate mapping (after pitch +90° around Y):
+         sensor_X → world_-Z  (pointing down from rover)
+         sensor_Y → world_+Y  (left-right in pipe)
+         sensor_Z → world_+X  (forward along pipe)
+
+       Scan point at angle θ, range r:
+         Y_world = r * sin(θ)
+         Z_world = z_lidar - r * cos(θ)
+       ================================================================ -->
+  <link name="lidar_sensor_frame">
+    <inertial>
+      <mass value="0.001"/>
+      <inertia ixx="0.000001" ixy="0" ixz="0"
+               iyy="0.000001" iyz="0" izz="0.000001"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_sensor_frame_joint" type="fixed">
+    <parent link="lidar_mount"/>
+    <child  link="lidar_sensor_frame"/>
+    <origin xyz="0 0 0" rpy="0 1.5708 0"/>  <!-- pitch 90° -->
+  </joint>
+
+  <!-- LiDAR sensor on the pitched frame -->
+  <gazebo reference="lidar_sensor_frame">
+    <sensor name="pipe_lidar" type="gpu_lidar">
+      <!-- Scan the full 360° circle of the pipe cross-section -->
+      <update_rate>20</update_rate>
+      <topic>/scan</topic>
+      <gz_frame_id>lidar_sensor_frame</gz_frame_id>
+      <always_on>true</always_on>
+      <visualize>false</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159265</min_angle>
+            <max_angle>3.14159265</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>1</samples>
+            <resolution>1</resolution>
+            <min_angle>0</min_angle>
+            <max_angle>0</max_angle>
+          </vertical>
+        </scan>
+        <range>
+          <min>0.02</min>
+          <max>0.35</max>
+          <resolution>0.001</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.002</stddev>  <!-- 2 mm RMS noise -->
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+
+  <!-- ================================================================
+       GAZEBO PLUGINS
+       ================================================================ -->
+  <gazebo>
+
+    <plugin filename="gz-sim-diff-drive-system"
+            name="gz::sim::systems::DiffDrive">
+
+      <left_joint>front_left_wheel_joint</left_joint>
+      <left_joint>rear_left_wheel_joint</left_joint>
+      <right_joint>front_right_wheel_joint</right_joint>
+      <right_joint>rear_right_wheel_joint</right_joint>
+
+      <wheel_separation>${wheel_track}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+
+      <!--
+        max_linear_acceleration = 0.3 m/s²
+        At this rate, max thrust force = 3.0 kg × 0.3 = 0.9 N
+        Pitch torque about rear axle = 0.9 × h_com = 0.9 × 0.050 = 0.045 Nm
+        Restoring torque = 3.0 × 9.81 × 0.08 = 2.35 Nm
+        → 0.045 << 2.35: SAFE, no tip-over.
+      -->
+      <max_linear_acceleration>0.3</max_linear_acceleration>
+      <min_linear_acceleration>-0.3</min_linear_acceleration>
+      <max_angular_acceleration>0.8</max_angular_acceleration>
+      <min_angular_acceleration>-0.8</min_angular_acceleration>
+      <max_linear_velocity>0.20</max_linear_velocity>
+      <min_linear_velocity>-0.20</min_linear_velocity>
+      <max_angular_velocity>0.50</max_angular_velocity>
+      <min_angular_velocity>-0.50</min_angular_velocity>
+
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <odom_publish_frequency>50</odom_publish_frequency>
+
+    </plugin>
+
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+    </plugin>
+
+  </gazebo>
+
+</robot>

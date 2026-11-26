@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>pipeline_nav</name>
+  <version>0.1.0</version>
+  <description>Autonomous LiDAR pipe-centering navigation for the inspection rover.</description>
+  <maintainer email="rover@project.local">Pipeline Rover Project</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>pipeline_msgs</depend>
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <exec_depend>pipeline_lidar</exec_depend>
+  <exec_depend>pipeline_rover_description</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

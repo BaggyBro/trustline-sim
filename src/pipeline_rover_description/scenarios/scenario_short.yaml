@@ -1,0 +1,26 @@
+pipe_length_m: 3.0
+zones:
+  - defect_type: Normal
+    x_start: 0.0
+    x_end: 0.75
+    severity: 0.0
+    size_params: {}
+    orientation_deg: 0.0
+  - defect_type: Oval
+    x_start: 0.75
+    x_end: 1.5
+    severity: 0.65
+    size_params: {a_m: 0.175, b_m: 0.145, blend_length: 0.1}
+    orientation_deg: 30.0
+  - defect_type: Dent
+    x_start: 1.5
+    x_end: 2.25
+    severity: 0.90
+    size_params: {depth_m: 0.050, half_angle_deg: 45.0, center_angle_deg: 90.0, blend_length: 0.1}
+    orientation_deg: 0.0
+  - defect_type: Bend
+    x_start: 2.25
+    x_end: 3.0
+    severity: 0.40
+    size_params: {amplitude_m: 0.020}
+    orientation_deg: 0.0

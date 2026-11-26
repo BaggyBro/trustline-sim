@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Inspection Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/eventemitter2@6.4.9/lib/eventemitter2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/roslib@1.3.0/build/roslib.min.js"></script>
+</head>
+<body>
+    <header class="header-strip">
+        <h1>Autonomous Pipeline-Inspection Stack</h1>
+        <div class="connection-status">
+            <span id="conn-dot" class="dot red"></span>
+            <span id="conn-text">Disconnected</span>
+            <button id="reconnect-btn" onclick="connectToROS()">Reconnect</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <!-- LEFT PANEL: Rover State -->
+        <aside class="panel left-panel">
+            <h2>Rover State</h2>
+            <div class="card odom-card">
+                <h3>Odometry (X-Position)</h3>
+                <div class="odom-readout"><span id="odom-val">0.00</span> m / 5.00 m</div>
+                <div class="progress-bar-container">
+                    <div id="odom-bar" class="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="card speed-card">
+                <h3>Speed Override</h3>
+                <div class="speed-readout"><span id="speed-val">1.0</span>x</div>
+                <div class="speed-bar-container">
+                    <div id="speed-bar" class="speed-fill green"></div>
+                </div>
+            </div>
+
+            <div class="card lidar-card">
+                <h3>LiDAR Centre-Offset</h3>
+                <div class="lidar-readout"><span id="lidar-val">0.0000</span> m</div>
+            </div>
+            
+            <div id="rover-stale-warning" class="stale-warning hidden">Data Stale - Timeout</div>
+        </aside>
+
+        <!-- CENTER PANEL: TCRI Decision -->
+        <main class="panel center-panel">
+            <h2>CaT-DISeR Decision Engine</h2>
+            
+            <div class="decision-badges">
+                <div class="badge-card">
+                    <h4>Optimal Action</h4>
+                    <div id="action-badge" class="badge action-continue">CONTINUE</div>
+                </div>
+                <div class="badge-card">
+                    <h4>Escalation Level</h4>
+                    <div id="escalation-badge" class="badge esc-stable">STABLE</div>
+                </div>
+            </div>
+
+            <div class="trust-metrics">
+                <div class="metric">
+                    <h4>Failure Probability</h4>
+                    <div class="fail-bar-container">
+                        <div id="fail-bar" class="fail-fill"></div>
+                    </div>
+                    <span id="fail-val">0%</span>
+                </div>
+                <div class="causal-label-box">
+                    <h4>Primary Causal Label:</h4>
+                    <div id="causal-val">None</div>
+                </div>
+            </div>
+
+            <div class="explainability-log">
+                <h3>Explainability Report Log</h3>
+                <pre id="explain-box">Waiting for reports...</pre>
+            </div>
+            <div id="tcri-stale-warning" class="stale-warning hidden">Data Stale - Timeout</div>
+        </main>
+
+        <!-- RIGHT PANEL: Vision -->
+        <aside class="panel right-panel">
+            <h2>Vision (YOLO)</h2>
+            <div class="video-container">
+                <img id="yolo-stream" src="http://localhost:8080/stream?topic=/yolo/annotated" alt="Live YOLO Stream (Disconnected)" />
+            </div>
+            <div class="detections-log">
+                <h3>Recent Detections</h3>
+                <ul id="detections-list">
+                    <li>Waiting for detections...</li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <!-- BOTTOM STRIP: Segment History -->
+    <footer class="bottom-strip">
+        <h2>Segment History Timeline</h2>
+        <div id="timeline-container" class="timeline">
+            <!-- Blocks will be appended here -->
+        </div>
+    </footer>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

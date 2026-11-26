@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="pipeline_defect_world">
+    <gravity>0 0 -9.81</gravity>
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <scene>
+      <ambient>0.6 0.6 0.6 1</ambient>
+      <background>0.08 0.08 0.08 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <light name="sun" type="directional">
+      <pose>0 0 5 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.3 0.2 -1</direction>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <light name="pipe_light_1" type="point">
+      <pose>1 0 0.2 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <attenuation><range>10</range><constant>0.4</constant><linear>0.04</linear><quadratic>0.01</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+    <light name="pipe_light_2" type="point">
+      <pose>3.5 0 0.2 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <attenuation><range>10</range><constant>0.4</constant><linear>0.04</linear><quadratic>0.01</quadratic></attenuation>
+      <cast_shadows>false</cast_shadows>
+    </light>
+
+    <model name="pipeline_defect_pipe">
+      <static>true</static>
+      <pose>0 0 0.15 0 0 0</pose>
+      <link name="pipe_link">
+        <collision name="pipe_collision">
+          <geometry><mesh><uri>file:///home/baggybro/pipeline_ws/src/pipeline_rover_description/meshes/pipeline_defect_pipe.stl</uri></mesh></geometry>
+          <surface><friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction><contact><ode><kp>500000.0</kp><kd>10.0</kd></ode></contact></surface>
+        </collision>
+        <visual name="zone_normal">
+          <geometry><mesh><uri>file:///home/baggybro/pipeline_ws/src/pipeline_rover_description/meshes/pipeline_defect_normal.stl</uri></mesh></geometry>
+          <material><ambient>0.1 0.8 0.1 1</ambient><diffuse>0.1 0.8 0.1 1</diffuse></material>
+        </visual>
+        <visual name="zone_oval">
+          <geometry><mesh><uri>file:///home/baggybro/pipeline_ws/src/pipeline_rover_description/meshes/pipeline_defect_oval.stl</uri></mesh></geometry>
+          <material><ambient>0.1 0.4 1.0 1</ambient><diffuse>0.1 0.4 1.0 1</diffuse></material>
+        </visual>
+        <visual name="zone_dent">
+          <geometry><mesh><uri>file:///home/baggybro/pipeline_ws/src/pipeline_rover_description/meshes/pipeline_defect_dent.stl</uri></mesh></geometry>
+          <material><ambient>0.95 0.1 0.1 1</ambient><diffuse>0.95 0.1 0.1 1</diffuse></material>
+        </visual>
+        <visual name="zone_bend">
+          <geometry><mesh><uri>file:///home/baggybro/pipeline_ws/src/pipeline_rover_description/meshes/pipeline_defect_bend.stl</uri></mesh></geometry>
+          <material><ambient>0.95 0.55 0.05 1</ambient><diffuse>0.95 0.55 0.05 1</diffuse></material>
+        </visual>
+        <visual name="zone_protrusion">
+          <geometry><mesh><uri>file:///home/baggybro/pipeline_ws/src/pipeline_rover_description/meshes/pipeline_defect_protrusion.stl</uri></mesh></geometry>
+          <material><ambient>0.9 0.1 0.7 1</ambient><diffuse>0.9 0.1 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Safety collision floor: keeps the rover supported if DART has trouble
+         with the high-resolution concave defect collision mesh. It is below
+         the nominal pipe floor and has no visual geometry, so it does not
+         change the LiDAR scan or the visible colored defect zones. -->
+    <model name="defect_safety_floor">
+      <static>true</static>
+      <link name="floor_link">
+        <pose>2.5 0 -0.012 0 0 0</pose>
+        <collision name="floor_collision">
+          <geometry><box><size>5.0 0.28 0.024</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction>
+            <contact><ode><kp>500000.0</kp><kd>20.0</kd></ode></contact>
+          </surface>
+        </collision>
+      </link>
+    </model>
+  </world>
+</sdf>

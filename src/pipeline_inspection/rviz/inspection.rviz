@@ -1,0 +1,99 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Selection
+    Name: Selection
+  - Class: rviz_common/Views
+    Name: Views
+
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 1
+      Class: rviz_default_plugins/RobotModel
+      Description Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /robot_description
+      Enabled: true
+      Name: RobotModel
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Class: rviz_default_plugins/LaserScan
+      Color: 255; 160; 0
+      Enabled: true
+      Name: "Raw Scan"
+      Size (m): 0.006
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /scan
+    - Alpha: 1
+      Autocompute Intensity Bounds: true
+      Class: rviz_default_plugins/LaserScan
+      Color: 50; 220; 50
+      Enabled: true
+      Name: "Filtered Scan"
+      Size (m): 0.008
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /scan_filtered
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: "Pipe Geometry Markers"
+      Namespaces:
+        pipe: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /pipe_markers
+    - Class: rviz_default_plugins/Path
+      Color: 255; 0; 255
+      Enabled: true
+      Name: "Pipe Centreline Path"
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        Filter size: 10
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /pipe_center_path
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Name: TF
+      Show Arrows: false
+      Show Axes: true
+      Show Names: true
+      Frame Timeout: 30
+
+  Enabled: true
+  Global Options:
+    Background Color: 20; 20; 25
+    Fixed Frame: odom
+    Frame Rate: 30
+
+  Name: root
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 1.2
+      Focal Point:
+        X: 1.5
+        Y: 0.0
+        Z: 0.15
+      Pitch: 0.35
+      Yaw: 4.71
+      Name: "Pipe cross-section view"

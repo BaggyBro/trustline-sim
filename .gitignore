@@ -1,0 +1,42 @@
+# ROS 2 workspace directories
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv_yolo/
+venv/
+.env/
+
+# Editor/IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing and models
+.pytest_cache/
+yolo_model/
+
+# AI IDEs
+.claude/
+.gemini/
+
+# OS/System files
+.DS_Store
+
+# Data files and generated artifacts
+*.bag
+ARTIFACTS/
+
+# Run outputs (session logs, recorded bags, traces) stay out of git
+*.log
+*_bag/
+*.mcap
+*.db3
